@@ -1,0 +1,34 @@
+name: Unzip fonts
+
+on:
+  push:
+    paths:
+      - "fonts_subset.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract fonts_subset.zip to repository root
+        run: |
+          set -euo pipefail
+          unzip -l fonts_subset.zip
+          mkdir -p /tmp/fonts-extract
+          unzip -o -q fonts_subset.zip -d /tmp/fonts-extract
+          rm -rf /tmp/fonts-extract/__MACOSX
+          find /tmp/fonts-extract -name .DS_Store -delete
+          find /tmp/fonts-extract -type f -exec cp -a {} . \;
+          ls -l JP-LINESeedJP-Bold.ttf M-MochiyPopOne-Regular.ttf monomaniac-one-japanese-400-normal.woff plaster-latin-400-normal.woff2
+          rm -f fonts_subset.zip
+          rm -f .github/workflows/unzip-fonts.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Add subset font files"
+          git push
