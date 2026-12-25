@@ -1,0 +1,311 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>くらしのアトリエ｜人生とお金のシミュレーター</title>
+<style>
+@font-face{font-family:MonoB;src:url(monomaniac-one-japanese-400-normal.woff)}
+@font-face{font-family:Seed;src:url(JP-LINESeedJP-Bold.ttf);font-weight:700}
+*{box-sizing:border-box}body{margin:0;height:295svh;background:#233c51;color:white;font:700 16px Seed,sans-serif}
+main{position:fixed;inset:0 0 auto;margin:auto;height:100dvh;width:min(100%,65svh);overflow:hidden;container-type:inline-size;background:linear-gradient(#416578,#7b99aa 67%,#92b0a6)}
+header{position:absolute;z-index:4;inset:3% 5% auto;display:flex;justify-content:space-between;align-items:center}
+b,h1,h2{font:400 6cqw/1.2 var(--face);letter-spacing:-.02em;-webkit-text-stroke:.01em;margin:0}
+button{background:none;color:inherit;border:0;font:inherit;cursor:pointer;padding:8px}
+header button{font-size:3.6cqw;border-bottom:2px solid #ddb06d}
+
+#story{position:absolute;top:17%;width:100%;text-align:center}
+h1{font-size:12cqw}i{display:inline-block;font-style:normal}
+p{letter-spacing:.2em;line-height:2.5;font-size:3.8cqw;margin:6% auto}
+@font-face{font-family:EnglishB;src:url(plaster-latin-400-normal.woff2);unicode-range:U+0041-005A,U+0061-007A}
+@font-face{font-family:Kanji;src:url(M-MochiyPopOne-Regular.ttf);unicode-range:U+3400-9FFF,U+F900-FAFF;size-adjust:78%}
+header button{font:400 5cqw var(--face);border:0}
+#lens{position:absolute;inset:0;text-align:center;background:linear-gradient(164deg,#a9c4d3,#c1dfd4 46%,#76b6ae 76%,#488d91);clip-path:circle(0);visibility:hidden;color:#203e54}
+main{--face:EnglishB,MonoB,"ab-shoutenkaku",Kanji,Seed,sans-serif}
+header{transition:color .25s}header.dark{color:#203e54}
+h2{position:absolute;top:12%;width:100%;font:400 9cqw/1 var(--face);letter-spacing:.015em;color:#3d627b}
+#grid{position:absolute;inset:0;pointer-events:none}
+#grid button{position:absolute;pointer-events:auto;width:30%;height:18%;padding:0;display:flex;align-items:center;flex-direction:column;justify-content:center;line-height:1.2;isolation:isolate}
+#grid button:disabled{pointer-events:none}
+#grid strong{font:400 4.35cqw/1.15 var(--face);text-shadow:0 1px #fff7}
+#grid span{font:400 4.7cqw/1.18 var(--face);white-space:nowrap}
+#grid img{height:63%;width:90%;object-fit:contain;filter:drop-shadow(0 5px 3px #305e7038);animation:drift 4s infinite ease-in-out alternate;animation-delay:var(--delay);transition:scale .25s}
+#grid button:hover img,#grid button:focus-visible img,#grid .picked img{scale:1.13}
+@keyframes drift{from{transform:translateY(3%) rotate(-4deg)}to{transform:translateY(-4%) rotate(4deg)}}
+#sky{position:absolute;inset:0;pointer-events:none}
+#sky i{position:absolute;border-radius:100%;background:white;aspect-ratio:1}
+#sky .flare{clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);background:#fff}
+
+@media(prefers-reduced-motion:reduce){#grid img{animation:none}}
+html{overflow-y:auto;touch-action:pan-y pinch-zoom}button{touch-action:manipulation;cursor:pointer;min-height:44px}
+
+#sky{background:radial-gradient(ellipse at 50% 91%,#fff9,transparent 37%)}
+#sky i{box-shadow:0 0 3px white}
+#grid button:active img{scale:.89}
+#grid button.picked strong{color:#82362c}
+
+#grid button:disabled{visibility:hidden}
+
+@keyframes reveal{from{transform:translateY(18px);opacity:.1}}
+#grid button.picked img{animation:none;transform:rotate(-6deg)}
+#grid button.picked:after{content:"";position:absolute;inset:-3% -10%;background:radial-gradient(ellipse,#ffffffb3,transparent 69%);z-index:-1}
+
+#grid{z-index:1}
+#story{pointer-events:none}
+
+@media(min-aspect-ratio:3/4){body{background:linear-gradient(130deg,#365569,#6b948e)}main{box-shadow:0 0 80px #17364860}}
+#more{position:absolute;bottom:5%;left:50%;translate:-50% 0;isolation:isolate;padding:0 7cqw;min-height:max(44px,8svh);font:400 5cqw EnglishB;letter-spacing:.055em;color:#26384b;display:flex;align-items:center;gap:3cqw;white-space:nowrap;z-index:3}
+#more:before,#more:after{content:"";position:absolute;inset:7% -3%;background:white;border-radius:49% 39% 43% 52% / 52% 56% 55% 47%;z-index:-1;rotate:-5deg}
+#more:after{inset:0 16% 0 14%;rotate:13deg;border-radius:44% 55% 51% 40% / 54% 46% 56% 48%}
+#more span{font:700 6.5cqw Seed;transition:translate .2s}
+#more:hover span{translate:5px 0}
+#more:active{scale:.92}
+#detail{background:#f5fbfc;color:#28425a;width:min(90vw,430px);border:0;border-radius:36px;padding:30px 22px 18px;max-height:86dvh;overscroll-behavior:contain}
+#detail[open]{animation:reveal .24s ease-out}
+#detail::backdrop{background:#17354eb0}
+#detail h3{font:400 28px var(--face);margin:5px 20px 16px}
+#close{position:absolute;top:6px;right:8px;width:44px;font-size:26px}
+#items button{display:flex;align-items:center;gap:12px;border-bottom:1px solid #d1e4e5;text-align:left;width:100%;font-size:15px}
+#items button:after{content:'→';margin-left:auto}
+#items img{width:52px;height:52px;object-fit:contain}
+#items>img{width:40%;height:16svh}
+#items p{font-size:15px;line-height:1.8;letter-spacing:.04em;margin:12px auto}
+#items small{font-size:13px;display:block;line-height:1.8;color:#486378}
+#back{color:#316e71;margin-top:12px}
+#grid{z-index:1}
+
+@media(prefers-reduced-motion:reduce){#detail[open]{animation:none}}
+#town{position:absolute;inset:0;pointer-events:none}
+#town img,.planet,.star{position:absolute;pointer-events:none}
+#island{position:absolute;top:68%;left:50%;width:min(54cqw,27svh);aspect-ratio:1;translate:-50% 0;transform-origin:50% -42%;filter:drop-shadow(0 9px 5px #23405729)}
+.land{width:100%;left:0;top:0}
+.dome{bottom:85%;left:22%;width:56%}
+.open{opacity:0}
+.far{top:48%;width:37%;left:-14%;opacity:.6}
+.mid{top:57%;width:31%;right:-9%;opacity:.8}
+.balloon{top:52%;left:7%;width:16%;rotate:-10deg}
+.near{width:63%;right:-30%;top:73%}
+.low{width:53%;left:-25%;top:80%}
+#story{top:14%}
+#story p{margin:4% 0}
+.planet{width:39%;filter:blur(1px);pointer-events:none}
+.planet.left{bottom:7%;left:-19%;rotate:38deg}
+.planet.right{bottom:17%;right:-20%;rotate:-26deg}
+.star{width:16%;top:18%;right:-3%;rotate:-8deg}
+#grid img{height:61%;margin-top:3%;object-fit:contain}
+#grid button:nth-child(4) img{width:90%;translate:0 -24%;scale:1.16}
+#grid button:nth-child(6) img{height:67%}
+#grid button:nth-child(1):is(:active,:focus-visible) img{content:url(03_02.png)}
+@media(max-aspect-ratio:1/2){#island{width:53cqw}}
+@media(min-aspect-ratio:3/5){#story{top:12%}#story p{line-height:2;margin:2% auto}h1{font-size:10cqw}.balloon{top:51%}}
+body{height:700svh;background:linear-gradient(#84a3b7,#84a3b7 40%,#86a471 65%) fixed}
+main{width:100%;height:100dvh;box-shadow:none;background:linear-gradient(#5f839f,#adcace 65%,#d8e5dd)}
+header{inset:max(1.8%,env(safe-area-inset-top)) 3.6% auto;z-index:10;color:white;text-shadow:0 1px 5px #30485888}
+header b{font-size:clamp(21px,5vw,32px)}
+#skip{font-size:clamp(17px,4.5vw,26px);color:#294559;background:#fffffff2;padding:5px 17px;border-radius:57% 42% 50% 42% / 60% 48% 52% 43%;box-shadow:0 3px 0 #27454a26}
+#desk,#street,#cloudsky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#brand i{transform:translateY(var(--y)) rotate(var(--a));color:var(--ink);animation:letter .6s cubic-bezier(.3,.1,.3,1.6) both;animation-delay:var(--wait)}
+@keyframes letter{from{opacity:0;transform:translateY(.35em) scale(.6)}}
+#hint i{display:block;font:700 21px/1 Seed;animation:down 1.5s ease-in-out infinite}
+@keyframes down{50%{translate:0 4px}}
+@media(max-aspect-ratio:1/1){.tools{display:none}}
+#street{z-index:2;background:linear-gradient(#789aac,#b9d8d6 47%,#f1d3af 65%);color:white}
+#street img{position:absolute;pointer-events:none}
+#scrollsky{position:absolute;inset:0}
+#scrollsky img:nth-child(1){left:-13%;top:24%;width:min(26%,34vh)}
+#scrollsky img:nth-child(2){left:86%;top:5%;width:min(32%,40vh)}
+#scrollsky img:nth-child(3){left:101%;top:32%;width:min(25%,33vh)}
+#route{position:absolute;bottom:0;height:100%;width:max(262vw,220dvh);left:0}
+#route svg{position:absolute;inset:0;height:100%;width:100%}
+#route img{transform-origin:50% 96%;filter:drop-shadow(0 4px 2px #5d54332b)}
+#route .edge{filter:blur(1.3px)}
+#copy{position:absolute;top:14%;width:100%;text-align:center;pointer-events:none}
+#copy div{position:absolute;width:100%;font:400 min(10vw,7.6dvh)/1.22 var(--face);text-shadow:0 3px 0 #42677755}
+#copy small{display:block;margin-top:1.7dvh;font:700 min(3.7vw,2.4dvh)/1.8 Seed;letter-spacing:.14em;color:#294c5d;text-shadow:none}
+#fly{position:absolute;width:min(17vw,14dvh);top:31%;left:80%;transform-origin:center}
+#veil{position:absolute;bottom:-55%;width:100%;height:60%;background:linear-gradient(transparent,#dbe6de 50%,transparent);filter:drop-shadow(0 -10px 8px #f3f1e940)}
+#veil img{width:58%;bottom:15%;left:-7%}#veil img+img{left:38%;width:76%;bottom:5%}
+#cloudsky{background:linear-gradient(#486a88,#94b5c3 62%,#dbe8e3)}
+#story h1{font-size:min(11vw,8dvh)}
+#story p{font-size:min(3.8vw,2.5dvh)}
+#story{z-index:1}
+#town .balloon{width:min(16%,19dvh)}
+#town .cloud{max-width:54dvh}
+#lens{z-index:6}
+header.dark{text-shadow:none}
+#grid{inset:0;margin:auto;width:min(100%,105dvh);container-type:inline-size}
+#grid button{font-size:min(5vw,3dvh)}
+#grid strong{font-size:min(4.35vw,3.25dvh)}
+#grid span{font-size:min(4.7vw,3.15dvh)}
+#lens h2{font-size:min(9vw,6.2dvh);top:10%}
+#more{font-size:min(5vw,3.2dvh);padding:0 min(7vw,5dvh);gap:min(3vw,2dvh)}
+#more span{font-size:min(6.5vw,4dvh)}
+.planet{max-width:40dvh}.planet.left{left:max(-19%,-17dvh)}.planet.right{right:max(-20%,-17dvh)}.star{width:min(16%,20dvh)}
+#sky i{max-width:3px}#sky .flare{max-width:24px}
+@media(prefers-reduced-motion:reduce){#brand i,#hint i{animation:none}}
+#route img[src="look.png"]{margin-bottom:3.8dvh}
+#route img[src="09_01.png"]{margin-left:1.6%}
+@media(min-aspect-ratio:1/1){
+ #route{width:max(270vw,290dvh)}
+ #fly{left:77%}
+}
+#panorama,.leaves{display:none}
+#lens{background:radial-gradient(ellipse at 20% 0%,#ffdec2,transparent 48%),radial-gradient(ellipse at 102% 55%,#a0e1d8,transparent 54%),linear-gradient(165deg,#eea5a5,#e5c7df 34%,#abcada 59%,#83bec8 82%,#a497c8);overflow:hidden}
+#lens h2{color:#64537e}
+#fleet{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#fleet img{position:absolute;filter:drop-shadow(0 5px 4px #47537626)}
+#fleet .air{top:15%;left:0;width:min(13vw,13vh);animation:sail 27s linear infinite}
+#fleet .book{left:0;bottom:12%;width:min(12vw,11vh);animation:skim 23s linear infinite}
+#fleet .plane{width:min(10vw,10vh);top:44%;left:0;animation:glide 19s linear infinite}
+#fleet .bottle{bottom:3%;right:4%;width:min(13vw,12vh);animation:rock 6s ease-in-out infinite alternate}
+#fleet .charm{top:28%;left:5%;width:min(5vw,5vh);animation:twirl 16s linear infinite}
+#fleet .spark{bottom:26%;left:18%;width:min(5vw,6vh);animation:rock 4s ease-in-out infinite alternate-reverse}
+@keyframes sail{0%{transform:translate(110vw,1vh) rotate(6deg)}38%{transform:translate(66vw,-1vh) rotate(-6deg)}73%{transform:translate(17vw,1vh)}100%{transform:translate(-18vw,-3vh)}}
+@keyframes skim{0%{transform:translate(-17vw,0) rotate(6deg)}32%{transform:translate(19vw,-6vh) rotate(-12deg)}57%{transform:translate(55vw,2vh) rotate(8deg)}100%{transform:translate(110vw,-5vh) rotate(-8deg)}}
+@keyframes glide{0%{transform:translate(-14vw,16vh)}40%{transform:translate(22vw,0) rotate(-14deg)}60%{transform:translate(48vw,1vh)}100%{transform:translate(106vw,-23vh) rotate(-12deg)}}
+@keyframes rock{from{transform:rotate(-12deg) translateY(4%)}to{transform:rotate(8deg) translateY(-10%)}}
+@keyframes twirl{to{transform:rotate(360deg)}}
+#lens:not(.active) #fleet img,#lens:not(.active) #grid img{animation-play-state:paused}
+#fleet .air{animation-delay:-17s}
+#fleet .book,#fleet .air,#fleet .plane{animation-name:skim,passBehind;animation-duration:23s,23s;animation-iteration-count:infinite;animation-timing-function:linear}
+#fleet .air{animation-name:sail,passBehind;animation-duration:27s,27s}
+#fleet .plane{animation-name:glide,passBehind;animation-duration:19s,19s}
+@keyframes passBehind{0%,24%,79%,100%{opacity:1}40%,65%{opacity:.15}}
+#fleet .bottle{right:2%;bottom:1%;width:min(11vw,10vh)}
+#story p{text-shadow:0 1px 4px #35536966}
+@media(max-aspect-ratio:4/5){#fleet .book{bottom:16%}#fleet .plane{animation-name:glide,passBehind}#fleet .air{top:16%}}
+#fleet .plane{animation-delay:-9s}#fleet .book{animation-delay:-6s}
+@media(max-aspect-ratio:4/5){
+#fleet .air{top:17%;width:10vw}
+#fleet .plane{width:7vw;opacity:.62}
+#fleet .book{width:11vw;bottom:12%}
+#fleet .charm{top:24%}
+}
+@media(min-aspect-ratio:4/5){
+#panorama{display:block;position:absolute;inset:0 0 60%;overflow:hidden;mask-image:linear-gradient(black 94%,transparent)}
+#panorama img{position:absolute;object-fit:contain;object-position:50% 100%;translate:-50% 0;transform-origin:50% 95%}
+#panorama .distant{opacity:.6;filter:saturate(.7)}
+#panorama .ridge{position:absolute;width:100%;height:100%}
+#panorama .house{filter:drop-shadow(1px 5px 2px #34493540)}
+#panorama .cloudlet{opacity:.83}
+#panorama .mill{position:absolute;width:min(13vw,22vh);height:min(13vw,22vh);left:19%;bottom:23%;translate:-50% 0}
+.mill img{width:100%;height:100%;left:50%;bottom:0}
+.mill img+img{bottom:25%;left:50%;animation:twirl 18s linear infinite;transform-origin:50% 50%!important}
+#route{width:max(270vw,290dvh)}
+}
+@media(prefers-reduced-motion:reduce){#fleet img,.mill img+img{animation:none!important}#fleet .air{left:17%}#fleet .book{left:65%}#fleet .plane{left:7%}}
+#island{width:min(43vw,30svh);top:69%;transform-origin:50% -40%}
+#island .land{width:125%;left:-12.5%}
+.outcrop{width:92%;z-index:-1;top:0}
+.west{right:65%;rotate:-6deg}
+.east{left:62%;rotate:5deg}
+.pine{height:54%;bottom:85%;left:-38%}
+.cedar{width:50%;right:-45%;bottom:86%}
+.grove{width:31%;bottom:79%;right:-46%}
+.lamp{height:40%;left:8%;bottom:80%}
+.seat{width:30%;left:-26%;bottom:78%}
+.post{width:23%;right:4%;bottom:79%}
+.bloom{width:21%;left:-40%;bottom:75%;z-index:1}
+.grass{width:28%;right:-14%;bottom:74%;z-index:1}
+#cloudsky{background:radial-gradient(ellipse at 75% 68%,#ffddd8a8,transparent 50%),linear-gradient(#486686,#8baac0 53%,#eed2c7 85%,#dad9ea)}
+.highway{position:absolute;inset:0}
+.vessel{width:min(16vw,15vh);top:46%;animation:across 25s -5s linear infinite}
+.mist{width:min(32vw,35vh);top:44%;opacity:.65;animation:across 54s -39s linear infinite reverse}
+.loft{width:min(16vw,18vh);top:49%;right:3%;animation:waft 6s ease-in-out alternate infinite}
+#town .balloon{top:37%;left:3%;animation:soar 11s ease-in-out alternate infinite}
+#town .far{animation:wind 18s ease-in-out alternate infinite}
+#town .mid{animation:wind 13s -7s ease-in-out alternate-reverse infinite}
+#town .near{animation:wind 9s ease-in-out alternate-reverse infinite}
+#town .low{animation:wind 11s -6s ease-in-out alternate infinite}
+@keyframes wind{from{translate:-12% 0}to{translate:19% 9%}}
+@keyframes soar{from{translate:0 85%;rotate:-7deg}to{translate:18% -4%;rotate:6deg}}
+@keyframes waft{to{translate:10% -19%}}
+@keyframes across{0%{translate:115vw 20%;rotate:-6deg}50%{translate:47vw -8%;rotate:3deg}100%{translate:-29vw 12%;rotate:-4deg}}
+@media(max-aspect-ratio:4/5){.loft{top:39%}.vessel{top:44%}.mist{top:47%}#town .balloon{top:34%}#town .low{top:84%}#town .near{top:80%}}
+@media(prefers-reduced-motion:reduce){#town img{animation:none!important}}
+#town:not(.visible) img{animation-play-state:paused}
+#desk{background:linear-gradient(#82a1b7 0%,#c4d9d5 26%,#a7bc91 36%,#b3c796 52%,#9eb982 76%,#779865 100%);z-index:3}
+#grass{position:absolute;inset:35% 0 0;background:radial-gradient(ellipse at 48% 80%,#c3d5a1 5%,transparent 65%),url(grain.svg);background-blend-mode:soft-light;mask-image:linear-gradient(transparent,black 12%);opacity:.45}
+#lawn{position:absolute;inset:0}
+#lawn img{position:absolute;translate:-50% 0;object-fit:contain;object-position:center bottom;filter:drop-shadow(1px 3px 1px #455b4624)}
+#bookscene{position:absolute;inset:0;height:100%;width:100%;transform-origin:50% 32%}
+#paper{position:absolute;width:128%;left:-14%;top:0;height:100%;clip-path:polygon(0 0,100% 0,100% 87.5%,79% 86%,62% 87%,51% 90%,48% 90%,39% 87%,23% 86%,0 87.5%)}
+#brand{position:absolute;top:40%;left:50%;translate:-50% 0;width:100%;text-align:center;line-height:1.15;color:#52677b}
+#brand small{font-size:clamp(12px,min(3.6vw,2.25dvh),22px);letter-spacing:.14em}
+#brand h1{font:400 min(16.3vw,8.5dvh)/1.16 var(--face);margin:.4dvh 0 0;letter-spacing:-.025em;white-space:nowrap}
+#pair{position:absolute;left:50%;translate:-50% 0;bottom:18.5%;height:min(28.7dvh,63vw);max-width:85vw;object-fit:contain}
+#hint{position:absolute;z-index:5;bottom:max(.15dvh,env(safe-area-inset-bottom));left:50%;translate:-50% 0;width:auto;white-space:nowrap;color:#233f43;font-size:clamp(13px,min(3.4vw,2dvh),20px);line-height:1.1;text-shadow:0 1px 4px #fff8;padding:2px 10px}
+#hint i{font-size:min(22px,2.8dvh)}
+.tools,.leaves,#panorama{display:none}
+#desk:after{content:"";position:absolute;inset:0;opacity:.075;pointer-events:none;background-image:url("grain.svg");mix-blend-mode:multiply}
+@media(max-aspect-ratio:4/5){
+#lawn{z-index:1;clip-path:inset(85% 0 0)}
+#lawn img:not(.bottom){display:none}
+#lawn .bottom{min-width:8vw}
+}
+@media(min-aspect-ratio:4/5){
+#paper{display:none}
+.leaves{display:block;position:absolute;top:30.8%;left:50%;translate:-50% 0;width:min(77%,132dvh);height:63%;overflow:visible;filter:drop-shadow(0 1.1vh .65vh #35493255)}
+#brand{top:41.2%}
+#brand h1{font-size:min(10vw,8.8dvh);margin-top:.2vh}
+#brand small{font-size:min(2.05vw,2.05dvh)}
+#pair{height:29%;bottom:16.6%}
+.tools{position:absolute;inset:0;display:block;z-index:2}
+.tools img{position:absolute;filter:drop-shadow(2px 6px 3px #31462e40)}
+.tools img:nth-child(1){width:min(13vw,20vh);left:3%;top:59%;rotate:-15deg}
+.tools img:nth-child(2){width:min(16vw,25vh);right:2%;top:57%;rotate:18deg}
+.tools img:nth-child(3){width:min(10vw,15vh);left:23%;bottom:10%;rotate:-66deg}
+.tools img:nth-child(4){width:min(13vw,19vh);top:43%;right:18%;rotate:14deg}
+.tools img:nth-child(5){width:min(19vw,29vh);left:-8%;bottom:-13%;rotate:35deg}
+#panorama{display:block;height:37%;mask-image:linear-gradient(black 95%,transparent)}
+#hint{bottom:.35vh}
+}
+@media(max-height:560px){#hint{min-height:28px;font-size:11px}#hint i{font-size:12px}}
+</style><link rel="stylesheet" href="fp.css">
+<main><header><b>くらしのアトリエ</b><button type="button" id="skip">Menu ↓</button></header>
+<div id="desk">
+<div class="tools" aria-hidden="true"><img src="01_01.png"><img src="01_07.png"><img src="01_03.png"><img src="01_08.png"><img src="17_05.png"></div>
+<div id="grass"></div><div id="lawn" aria-hidden="true"><img alt="" class="" src="10_01.png" style="left:0%;bottom:46%;width:17%;height:26%"><img alt="" class="" src="04_08.png" style="left:6%;bottom:44%;width:18%;height:10%"><img alt="" class="" src="17_03.png" style="left:97%;bottom:43%;width:12%;height:20%"><img alt="" class="" src="17_09.png" style="left:91%;bottom:45%;width:17%;height:12%"><img alt="" class="" src="10_03.png" style="left:8%;bottom:53%;width:14%;height:9%"><img alt="" class="" src="10_10.png" style="left:96%;bottom:36%;width:14%;height:13%"><img alt="" class="" src="10_05.png" style="left:8%;bottom:39%;width:6%;height:11%"><img alt="" class="" src="10_07.png" style="left:3%;bottom:35%;width:5%;height:10%"><img alt="" class="" src="10_06.png" style="left:99%;bottom:26%;width:4%;height:9%"><img alt="" class="bottom" src="10_04.png" style="left:2%;bottom:1%;width:4%;height:6%"><img alt="" class="bottom" src="10_07.png" style="left:10%;bottom:-2%;width:5%;height:9%"><img alt="" class="bottom" src="10_06.png" style="left:14%;bottom:2%;width:6%;height:6%"><img alt="" class="bottom" src="17_07.png" style="left:21%;bottom:1%;width:7%;height:9%"><img alt="" class="bottom" src="10_05.png" style="left:25%;bottom:-2%;width:4%;height:6%"><img alt="" class="bottom" src="10_04.png" style="left:29%;bottom:2%;width:5%;height:9%"><img alt="" class="bottom" src="10_07.png" style="left:5%;bottom:1%;width:6%;height:6%"><img alt="" class="bottom" src="10_06.png" style="left:96%;bottom:-2%;width:7%;height:9%"><img alt="" class="bottom" src="17_07.png" style="left:72%;bottom:2%;width:4%;height:6%"><img alt="" class="bottom" src="10_05.png" style="left:77%;bottom:1%;width:5%;height:9%"><img alt="" class="bottom" src="10_04.png" style="left:84%;bottom:-2%;width:6%;height:6%"><img alt="" class="bottom" src="10_07.png" style="left:91%;bottom:2%;width:7%;height:9%"><img alt="" class="bottom" src="10_06.png" style="left:96%;bottom:1%;width:4%;height:6%"><img alt="" class="bottom" src="17_07.png" style="left:100%;bottom:-2%;width:5%;height:9%"><img alt="" class="" src="10_04.png" style="left:0%;bottom:13%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:94%;bottom:26%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:13%;bottom:39%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:88%;bottom:52%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:5%;bottom:20%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:92%;bottom:33%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:11%;bottom:46%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:86%;bottom:14%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:3%;bottom:27%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:97%;bottom:40%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:9%;bottom:53%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:91%;bottom:21%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:1%;bottom:34%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:95%;bottom:47%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:7%;bottom:15%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:89%;bottom:28%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:6%;bottom:41%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:93%;bottom:54%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:12%;bottom:22%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:87%;bottom:35%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:4%;bottom:48%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:91%;bottom:16%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:10%;bottom:29%;width:2.5%;height:3%"><img alt="" class="" src="10_04.png" style="left:92%;bottom:42%;width:2.5%;height:3%"></div><div id="panorama" aria-hidden="true"><img class="cloudlet" style="left:6%;bottom:75%;width:14%;height:18%" src="11_06.png" alt=""><img class="cloudlet" style="left:33%;bottom:74%;width:9%;height:18%" src="11_06.png" alt=""><img class="cloudlet" style="left:52%;bottom:81%;width:12%;height:18%" src="11_06.png" alt=""><img class="cloudlet" style="left:77%;bottom:74%;width:13%;height:18%" src="11_06.png" alt=""><img class="cloudlet" style="left:100%;bottom:59%;width:17%;height:18%" src="11_06.png" alt=""><svg class="ridge" viewBox="0 0 1600 400" preserveAspectRatio="none"><path fill="#87a59c" d="M0 211 Q168 74 410 183T822 179 T1250 177 T1600 148V400H0Z"/><path fill="#9fb496" d="M0 245 Q220 314 390 207 T816 238 T1189 213 T1600 221V400H0Z"/></svg><img class="distant" style="left:0.0%;bottom:38%;width:8%;height:23%" src="10_02.png" alt=""><img class="distant" style="left:4.84%;bottom:31%;width:8%;height:27%" src="13_06.png" alt=""><img class="distant" style="left:9.68%;bottom:35%;width:8%;height:31%" src="17_03.png" alt=""><img class="distant" style="left:14.52%;bottom:28%;width:8%;height:35%" src="04_01.png" alt=""><img class="distant" style="left:19.36%;bottom:32%;width:8%;height:23%" src="10_01.png" alt=""><img class="distant" style="left:24.2%;bottom:36%;width:8%;height:27%" src="13_07.png" alt=""><img class="distant" style="left:29.04%;bottom:29%;width:8%;height:31%" src="10_02.png" alt=""><img class="distant" style="left:33.879999999999995%;bottom:33%;width:8%;height:35%" src="13_06.png" alt=""><img class="distant" style="left:38.72%;bottom:37%;width:8%;height:23%" src="17_03.png" alt=""><img class="distant" style="left:43.56%;bottom:30%;width:8%;height:27%" src="04_01.png" alt=""><img class="distant" style="left:48.4%;bottom:34%;width:8%;height:31%" src="10_01.png" alt=""><img class="distant" style="left:53.239999999999995%;bottom:38%;width:8%;height:35%" src="13_07.png" alt=""><img class="distant" style="left:58.08%;bottom:31%;width:8%;height:23%" src="10_02.png" alt=""><img class="distant" style="left:62.92%;bottom:35%;width:8%;height:27%" src="13_06.png" alt=""><img class="distant" style="left:67.75999999999999%;bottom:28%;width:8%;height:31%" src="17_03.png" alt=""><img class="distant" style="left:72.6%;bottom:32%;width:8%;height:35%" src="04_01.png" alt=""><img class="distant" style="left:77.44%;bottom:36%;width:8%;height:23%" src="10_01.png" alt=""><img class="distant" style="left:82.28%;bottom:29%;width:8%;height:27%" src="13_07.png" alt=""><img class="distant" style="left:87.12%;bottom:33%;width:8%;height:31%" src="10_02.png" alt=""><img class="distant" style="left:91.96%;bottom:37%;width:8%;height:35%" src="13_06.png" alt=""><img class="distant" style="left:96.8%;bottom:30%;width:8%;height:23%" src="17_03.png" alt=""><img class="distant" style="left:101.64%;bottom:34%;width:8%;height:27%" src="04_01.png" alt=""><svg class="ridge" viewBox="0 0 1600 400" preserveAspectRatio="none"><path fill="#7d9b82" d="M0 303 Q125 166 354 256 T717 250 T1110 254 T1600 208V400H0Z"/><path fill="#a7bc91" d="M0 319 Q210 200 436 291 T826 276 T1250 309 T1600 249V400H0Z"/><path fill="#e4bc79" d="M720 400Q653 323 808 300T845 237Q820 226 886 201Q852 225 875 234Q959 291 842 318T884 400Z"/></svg><div class="mill"><img src="18_08.png"><img src="18_07.png"></div><img class="house" style="left:1%;bottom:22%;width:17%;height:68%" src="17_01.png" alt=""><img class="house" style="left:9%;bottom:17%;width:13%;height:46%" src="13_02.png" alt=""><img class="house" style="left:26%;bottom:28%;width:11%;height:50%" src="13_06.png" alt=""><img class="house" style="left:36%;bottom:12%;width:17%;height:79%" src="05_01.png" alt=""><img class="house" style="left:44%;bottom:20%;width:7%;height:38%" src="10_02.png" alt=""><img class="house" style="left:58%;bottom:29%;width:10%;height:44%" src="13_05.png" alt=""><img class="house" style="left:70%;bottom:43%;width:14%;height:55%" src="08_02.png" alt=""><img class="house" style="left:77%;bottom:30%;width:11%;height:46%" src="10_01.png" alt=""><img class="house" style="left:84%;bottom:22%;width:14%;height:55%" src="04_06.png" alt=""><img class="house" style="left:92%;bottom:32%;width:12%;height:66%" src="13_01.png" alt=""><img class="house" style="left:100%;bottom:15%;width:16%;height:74%" src="07_01.png" alt=""><img class="house" style="left:65%;bottom:13%;width:15%;height:55%" src="03_01.png" alt=""><img class="house" style="left:17%;bottom:12%;width:12%;height:43%" src="04_02.png" alt=""><img class="house" style="left:45%;bottom:61%;width:7%;height:34%" src="11_02.png" alt=""><img class="house" style="left:0%;bottom:10%;width:12%;height:18%" src="17_09.png" alt=""><img class="house" style="left:5%;bottom:8%;width:12%;height:21%" src="10_03.png" alt=""><img class="house" style="left:11%;bottom:6%;width:12%;height:24%" src="10_10.png" alt=""><img class="house" style="left:22%;bottom:10%;width:12%;height:27%" src="17_09.png" alt=""><img class="house" style="left:28%;bottom:8%;width:12%;height:18%" src="10_03.png" alt=""><img class="house" style="left:41%;bottom:6%;width:12%;height:21%" src="10_10.png" alt=""><img class="house" style="left:59%;bottom:10%;width:12%;height:24%" src="17_09.png" alt=""><img class="house" style="left:71%;bottom:8%;width:12%;height:27%" src="10_03.png" alt=""><img class="house" style="left:78%;bottom:6%;width:12%;height:18%" src="10_10.png" alt=""><img class="house" style="left:89%;bottom:10%;width:12%;height:21%" src="17_09.png" alt=""><img class="house" style="left:96%;bottom:8%;width:12%;height:24%" src="10_03.png" alt=""><img class="house" style="left:100%;bottom:6%;width:12%;height:27%" src="10_10.png" alt=""></div><div id="bookscene"><img id="paper" src="book.png" alt="開いたノートの上に広がる街と金色の道" fetchpriority="high">
+<svg aria-hidden="true" class="leaves" viewBox="0 0 1100 470" preserveAspectRatio="none">
+<defs>
+<linearGradient id="paperLight"><stop stop-color="#e8e5e5"/><stop offset=".07" stop-color="#faf9f8"/><stop offset=".64" stop-color="#f9f7f6"/><stop offset=".95" stop-color="#f3efef"/><stop offset="1" stop-color="#e7e1df"/></linearGradient>
+<pattern id="rules" width="24" height="23" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.12" fill="#998688" opacity=".24"/></pattern>
+<path id="leaf" d="M550 55 C470 5 232 1 77 26 Q46 31 43 55 L14 377 Q12 407 43 403 C208 379 425 374 550 425"/>
+<g id="half" stroke-linejoin="round">
+<use href="#leaf" transform="translate(0 23)" fill="#548586" stroke="#40696c" stroke-width="16"/>
+<use href="#leaf" transform="translate(0 20)" fill="#e2d3ca" stroke="#9f8678" stroke-width="2"/>
+<use href="#leaf" transform="translate(0 15)" fill="#f5efea" stroke="#c6b2a8" stroke-width="2"/>
+<use href="#leaf" transform="translate(0 10)" fill="#f6eeea" stroke="#ccb8ad" stroke-width="2"/>
+<use href="#leaf" transform="translate(0 5)" fill="#f4eae7" stroke="#d3c0b8" stroke-width="2"/>
+<use href="#leaf" fill="url(#paperLight)" stroke="#c9b7ab" stroke-width="1.8"/>
+<use href="#leaf" fill="url(#rules)"/>
+</g></defs>
+<use href="#half"/><use href="#half" transform="translate(1100 0) scale(-1 1)"/>
+<path d="M770 396q49 10 32 70l-20 -14 -25 14q19 -47 -8 -67Z" fill="#c47c7f" stroke="#a16769" stroke-width="2"/>
+</svg>
+<div id="brand"><small>人生とお金のシミュレーター</small><h1>くらしのアトリエ</h1></div>
+<img id="pair" src="together.png" alt="机で家計を相談するSatanとShitan" fetchpriority="high"></div></div>
+<div id="street" hidden>
+<div id="scrollsky"><img src="11_06.png" alt=""><img src="11_05.png" alt=""><img src="11_06.png" alt=""></div>
+<div id="route">
+<svg viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#92b1a4" d="M0 305Q120 179 278 294T550 275T860 276T1200 263V600H0Z"/>
+<path fill="#7b9c89" d="M0 312Q170 367 300 289T610 302T925 304T1200 290V600H0Z"/>
+<path fill="#b3c48c" d="M0 320Q190 298 371 336T751 324T1200 302V600H0Z"/>
+<path fill="#92ad79" d="M0 392Q170 308 370 384T702 355T1032 371T1200 350V600H0Z"/>
+<path fill="#709574" d="M0 472Q181 372 351 444T685 450T994 404T1200 408V600H0Z"/>
+<path fill="#b4c68c" d="M0 520Q180 474 314 512T606 500T962 492T1200 468V600H0Z"/>
+<path fill="none" stroke="#c99760" stroke-width="79" d="M-50 551C128 583 170 403 352 443S510 544 655 466S820 372 936 442S1100 506 1240 375"/>
+<path fill="none" stroke="#edc783" stroke-width="70" d="M-50 547C128 579 170 399 352 439S510 540 655 462S820 368 936 438S1100 502 1240 371"/>
+<path fill="none" stroke="#ffefb8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="7 9" d="M-50 547C128 579 170 399 352 439S510 540 655 462S820 368 936 438S1100 502 1240 371"/>
+</svg>
+<img src="13_05.png" alt="" class="" style="left:0.0%;bottom:46%;height:8%;translate:-50% 0"><img src="10_02.png" alt="" class="" style="left:4.6%;bottom:45%;height:9%;translate:-50% 0"><img src="13_03.png" alt="" class="" style="left:9.2%;bottom:44%;height:10%;translate:-50% 0"><img src="10_01.png" alt="" class="" style="left:13.799999999999999%;bottom:46%;height:11%;translate:-50% 0"><img src="13_07.png" alt="" class="" style="left:18.4%;bottom:45%;height:8%;translate:-50% 0"><img src="13_06.png" alt="" class="" style="left:23.0%;bottom:44%;height:9%;translate:-50% 0"><img src="17_03.png" alt="" class="" style="left:27.599999999999998%;bottom:46%;height:10%;translate:-50% 0"><img src="13_05.png" alt="" class="" style="left:32.199999999999996%;bottom:45%;height:11%;translate:-50% 0"><img src="10_02.png" alt="" class="" style="left:36.8%;bottom:44%;height:8%;translate:-50% 0"><img src="13_03.png" alt="" class="" style="left:41.4%;bottom:46%;height:9%;translate:-50% 0"><img src="10_01.png" alt="" class="" style="left:46.0%;bottom:45%;height:10%;translate:-50% 0"><img src="13_07.png" alt="" class="" style="left:50.599999999999994%;bottom:44%;height:11%;translate:-50% 0"><img src="13_06.png" alt="" class="" style="left:55.199999999999996%;bottom:46%;height:8%;translate:-50% 0"><img src="17_03.png" alt="" class="" style="left:59.8%;bottom:45%;height:9%;translate:-50% 0"><img src="13_05.png" alt="" class="" style="left:64.39999999999999%;bottom:44%;height:10%;translate:-50% 0"><img src="10_02.png" alt="" class="" style="left:69.0%;bottom:46%;height:11%;translate:-50% 0"><img src="13_03.png" alt="" class="" style="left:73.6%;bottom:45%;height:8%;translate:-50% 0"><img src="10_01.png" alt="" class="" style="left:78.19999999999999%;bottom:44%;height:9%;translate:-50% 0"><img src="13_07.png" alt="" class="" style="left:82.8%;bottom:46%;height:10%;translate:-50% 0"><img src="13_06.png" alt="" class="" style="left:87.39999999999999%;bottom:45%;height:11%;translate:-50% 0"><img src="17_03.png" alt="" class="" style="left:92.0%;bottom:44%;height:8%;translate:-50% 0"><img src="13_05.png" alt="" class="" style="left:96.6%;bottom:46%;height:9%;translate:-50% 0"><img src="10_02.png" alt="" class="" style="left:101.19999999999999%;bottom:45%;height:10%;translate:-50% 0"><img src="17_01.png" alt="" class="" style="left:2%;bottom:26%;height:36%;translate:-50% 0"><img src="13_02.png" alt="" class="" style="left:6%;bottom:36%;height:18%;translate:-50% 0"><img src="03_01.png" alt="" class="" style="left:12%;bottom:31%;height:24%;translate:-50% 0"><img src="09_01.png" alt="" class="" style="left:17%;bottom:30%;height:17%;translate:-50% 0"><img src="10_02.png" alt="" class="" style="left:21%;bottom:37%;height:18%;translate:-50% 0"><img src="13_01.png" alt="" class="" style="left:24%;bottom:37%;height:27%;translate:-50% 0"><img src="10_03.png" alt="" class="" style="left:26%;bottom:35%;height:7%;translate:-50% 0"><img src="04_02.png" alt="" class="" style="left:30%;bottom:32%;height:20%;translate:-50% 0"><img src="13_07.png" alt="" class="" style="left:35%;bottom:30%;height:26%;translate:-50% 0"><img src="17_03.png" alt="" class="" style="left:39%;bottom:29%;height:27%;translate:-50% 0"><img src="04_06.png" alt="" class="" style="left:43%;bottom:26%;height:20%;translate:-50% 0"><img src="home.png" alt="" class="" style="left:50%;bottom:28%;height:31%;translate:-50% 0"><img src="10_02.png" alt="" class="" style="left:56%;bottom:36%;height:23%;translate:-50% 0"><img src="06_01.png" alt="" class="" style="left:60%;bottom:27%;height:18%;translate:-50% 0"><img src="13_04.png" alt="" class="" style="left:65%;bottom:38%;height:24%;translate:-50% 0"><img src="10_01.png" alt="" class="" style="left:70%;bottom:34%;height:25%;translate:-50% 0"><img src="05_01.png" alt="" class="" style="left:77%;bottom:30%;height:31%;translate:-50% 0"><img src="09_01.png" alt="" class="" style="left:81%;bottom:28%;height:17%;translate:-50% 0"><img src="07_01.png" alt="" class="" style="left:91%;bottom:28%;height:34%;translate:-50% 0"><img src="04_03.png" alt="" class="" style="left:98%;bottom:31%;height:21%;translate:-50% 0"><img src="look.png" alt="" class="" style="left:16.7%;bottom:6%;height:21%;translate:-50% 0"><img src="family.png" alt="" class="" style="left:84%;bottom:15%;height:22%;translate:-50% 0"><img src="10_05.png" alt="" class="edge" style="left:0%;bottom:-2%;height:12%;translate:-50% 0"><img src="10_03.png" alt="" class="edge" style="left:4%;bottom:-2%;height:15%;translate:-50% 0"><img src="17_09.png" alt="" class="edge" style="left:8%;bottom:-2%;height:18%;translate:-50% 0"><img src="10_06.png" alt="" class="edge" style="left:23%;bottom:-2%;height:21%;translate:-50% 0"><img src="10_10.png" alt="" class="edge" style="left:27%;bottom:-2%;height:12%;translate:-50% 0"><img src="10_05.png" alt="" class="edge" style="left:33%;bottom:-2%;height:15%;translate:-50% 0"><img src="10_03.png" alt="" class="edge" style="left:39%;bottom:-2%;height:18%;translate:-50% 0"><img src="17_09.png" alt="" class="edge" style="left:42%;bottom:-2%;height:21%;translate:-50% 0"><img src="10_06.png" alt="" class="edge" style="left:56%;bottom:-2%;height:12%;translate:-50% 0"><img src="10_10.png" alt="" class="edge" style="left:61%;bottom:-2%;height:15%;translate:-50% 0"><img src="10_05.png" alt="" class="edge" style="left:65%;bottom:-2%;height:18%;translate:-50% 0"><img src="10_03.png" alt="" class="edge" style="left:70%;bottom:-2%;height:21%;translate:-50% 0"><img src="17_09.png" alt="" class="edge" style="left:75%;bottom:-2%;height:12%;translate:-50% 0"><img src="10_06.png" alt="" class="edge" style="left:93%;bottom:-2%;height:15%;translate:-50% 0"><img src="10_10.png" alt="" class="edge" style="left:99%;bottom:-2%;height:18%;translate:-50% 0"></div>
+<div id="copy"><div>ふたりの夢に、<br>いくら必要？<small>まずは、毎月の貯金から。</small></div><div>どこに住もう？<small>家族と過ごす街を思い描いて。</small></div><div>大きくなったら、<br>何になりたい？<small>学校の向こうに、未来がひろがる。</small></div></div>
+<img id="fly" src="11_02.png" alt=""><div id="veil"><img src="11_05.png" alt=""><img src="11_06.png" alt=""></div></div>
+<div id="cloudsky"></div>
+<div id="story"><h1>どんな未来が、<br>見えるかな？</h1><p>空に浮かぶ天文台から、<br>これからの暮らしをのぞこう。</p></div>
+<div id="town" aria-hidden="true">
+<img class="cloud far" src="11_06.png"><img class="cloud mid" src="11_05.png">
+<img class="balloon" src="11_01.png">
+<div class="highway"><img class="vessel" src="18_06.png"><img class="loft" src="20_09.png"><img class="mist" src="11_06.png"></div>
+<div id="island"><img class="outcrop west" src="20_08.png"><img class="outcrop east" src="20_08.png"><img class="land" src="20_08.png">
+<img class="pine" src="10_02.png"><img class="cedar" src="17_04.png"><img class="grove" src="10_03.png"><img class="lamp" src="09_01.png"><img class="seat" src="09_02.png"><img class="bloom" src="10_10.png"><img class="post" src="09_04.png"><img class="grass" src="10_03.png"><img class="dome closed" src="08_01.png"><img class="dome open" src="08_02.png"></div>
+<img class="cloud near" src="11_06.png"><img class="cloud low" src="11_05.png"></div><button id="hint">スクロールで街へ<i>↓</i></button>
+<div id="lens"><div id="sky"></div><div id="fleet" aria-hidden="true"><img class="air" alt="" src="18_06.png"><img class="book" alt="" src="18_01.png"><img class="plane" alt="" src="11_04.png"><img class="bottle" alt="" src="20_02.png"><img class="charm" alt="" src="20_06.png"><img class="spark" alt="" src="08_07.png"></div><img class="planet left" alt="" src="08_08.png"><img class="planet right" alt="" src="11_08.png"><img class="star" alt="" src="11_07.png"><h2>SIMULATOR</h2><div id="grid"></div><button id="more" aria-label="MORE すべての試算内容を見る">MORE <span>→</span></button>
+<nav id="social"><a href="https://www.youtube.com/@lab_of_1438" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://www.tiktok.com/@lab_of_1438" target="_blank" rel="noopener noreferrer">TikTok</a><button id="contactLink">お問い合わせ</button></nav></div></main><dialog id="detail" aria-labelledby="detailtitle"><button id="close" aria-label="閉じる">×</button><h3 id="detailtitle"></h3><div id="items"></div><button id="back">一覧に戻る</button></dialog>
+<script src="scene.js"></script><script src="calc.js"></script><script src="prompts.js"></script><script src="plans.js"></script><script src="rules.js"></script><script src="family.js"></script><script src="fp.js"></script></html>
