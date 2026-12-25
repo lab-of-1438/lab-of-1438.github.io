@@ -3,7 +3,7 @@ name: Rename icons
 on:
   push:
     paths:
-      - "favicon_v5.png"
+      - "favicon_v6.png"
   workflow_dispatch:
 
 permissions:
@@ -14,11 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Rename v5 icons
+      - name: Rename v6 icons
         run: |
           set -euo pipefail
-          mv -f favicon_v5.png favicon.png
-          mv -f apple-touch-icon_v5.png apple-touch-icon.png
+          mv -f favicon_v6.png favicon.png
+          mv -f apple-touch-icon_v6.png apple-touch-icon.png
           ls -l favicon.png apple-touch-icon.png
           rm -f .github/workflows/rename-icons.yml
           git config user.name "github-actions[bot]"
