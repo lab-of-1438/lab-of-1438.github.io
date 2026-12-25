@@ -3,7 +3,7 @@ name: Unzip site
 on:
   push:
     paths:
-      - "site.zip"
+      - "site.zip.part03"
   workflow_dispatch:
 
 permissions:
@@ -17,10 +17,15 @@ jobs:
       - name: Extract site.zip to repository root
         run: |
           set -euo pipefail
+          ls -l site.zip.part*
+          cat site.zip.part00 site.zip.part01 site.zip.part02 site.zip.part03 > site.zip
+          ls -l site.zip
+          unzip -t -q site.zip
           mkdir -p /tmp/site-extract
           unzip -o -q site.zip -d /tmp/site-extract
           rm -rf /tmp/site-extract/__MACOSX
           find /tmp/site-extract -name .DS_Store -delete
+          find /tmp/site-extract -type f | wc -l
           src=/tmp/site-extract
           count=$(find "$src" -mindepth 1 -maxdepth 1 | wc -l)
           if [ "$count" -eq 1 ]; then
@@ -30,7 +35,7 @@ jobs:
             fi
           fi
           cp -a "$src"/. .
-          rm -f site.zip
+          rm -f site.zip site.zip.part00 site.zip.part01 site.zip.part02 site.zip.part03
           rm -f .github/workflows/unzip-site.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
