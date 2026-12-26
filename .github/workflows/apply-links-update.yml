@@ -1,0 +1,25 @@
+name: apply-links-update
+on:
+  push:
+    paths:
+      - ".github/workflows/apply-links-update.yml"
+      - "links-update.zip"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace index.html and clean up
+        run: |
+          set -eu
+          python3 -c "import zipfile; data=zipfile.ZipFile('links-update.zip').read('site/index.html'); open('index.html','wb').write(data)"
+          test -s index.html
+          rm links-update.zip .github/workflows/apply-links-update.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html links-update.zip .github/workflows/apply-links-update.yml
+          git commit -m "index.htmlを差し替え（note/LINEリンク入り）"
+          git push
