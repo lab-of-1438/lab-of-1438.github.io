@@ -86,3 +86,5 @@ progress{width:100%;height:7px;accent-color:#266c68}
 #report>table td:nth-child(2){text-align:center}
 #report .total strong{font-size:clamp(18px,5vw,26px)}
 @media(max-width:365px){#report{padding:10px}#items .promptActions button{font-size:13px}#items .modes button{font-size:14px}#items .actions button{padding-inline:3px}}
+
+.noteRec{margin:14px 0}.noteRec h4{margin:0 0 8px}.noteCard{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;background:#fff;border:1px solid #d1e4e5;border-radius:12px;padding:8px;margin:8px 0}.noteCard img{width:112px;aspect-ratio:1280/670;object-fit:cover;border-radius:8px;flex:none}.noteCard span{font-size:14px;line-height:1.5}

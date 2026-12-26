@@ -157,6 +157,19 @@ function review(j,problem=''){
   memory[j]=specs[j].map(f=>f.options?+f.value||0:+f.value);origins[j].fill('初期値');finished[j]=false;detailed[j]=false;ask(j,quick[j][0])
  }
 }
+
+const noteArticles=[
+ [['savings_a','積立が目標に届かないとき、まず見直す3つの数字','nce094d149ae0'],['savings_b','積立が順調な人が次に決めておきたい『使う順番』','nfde8d215099a'],['savings_c','積立額がしんどいと感じたら。続く金額への下げ方','n3a01e405c4a0']],
+ [['housing_a','住宅ローンの返済負担率が高めだった人へ。借りる前に見る数字','nec04eeade615'],['housing_c','変動金利が上がったら返済額はどうなる？5年ルールと125％ルール','n9099abb6cfd9']],
+ [['education_a','教育費のピークまであと数年。不足分をどう埋めるか','ndf21dec363ad'],['education_b','子どもが小さいうちに決める教育費の貯め方。児童手当をどう使うか','n775f9d9f9b81'],['education_c','私立に進んだ場合の教育費。授業料以外にかかるお金','n35616a965a30']],
+ [['childbirth_a','育休中にお金が足りなくなる前に。給付金の入金時期と家計の谷','n02eab683b078'],['childbirth_b','出産でもらえるお金、申請漏れしやすいもの一覧','n4df1f2cb85f0'],['childbirth_c','育休明け、時短勤務と扶養の壁。手取りはどう変わる？','nd2d1376a3893']],
+ [['fire_a','FIREの目標年齢に届かないとき、動かせる4つの数字','n3d8650a3d558'],['fire_b','FIRE達成が見えてきた人が確認したい、退職後のお金の落とし穴','n36f6c0227221'],['fire_c','資産を取り崩す順番で資産の持ちが変わる。現金・課税口座・NISAの使い方','ne3e26a43405f']],
+ [['lifeplan_a','家計の谷はどこに来る？住宅・教育・老後が重なる時期の乗り切り方','n7ba005ea4771'],['lifeplan_b','お金の見通しが立ったあとにやること。家族と確認する3つ','n784f079da224']],
+ [['housing_b','賃貸と購入、シミュレーションで差が小さいときの決め方','n01a4fb73ea6d'],['housing_a','住宅ローンの返済負担率が高めだった人へ。借りる前に見る数字','nec04eeade615'],['housing_c','変動金利が上がったら返済額はどうなる？5年ルールと125％ルール','n9099abb6cfd9']]
+]
+const notePick=(j,result)=>{const v=result.verdict||'';const bad=/不足|超えます|あと|赤字/.test(v);const map={0:bad?0:1,1:bad?0:1,2:bad?0:1,3:bad?0:1,4:bad?0:1,5:bad?0:1,6:0};const i=map[j]??0;return [noteArticles[j][i],...noteArticles[j].filter((_,k)=>k!==i)]}
+const noteSection=(j,result)=>'<section class="noteRec"><h4>この結果の人におすすめの記事🕊️</h4>'+notePick(j,result).map(([slug,title,id],k)=>'<a class="noteCard'+(k?' sub':'')+'" href="https://note.com/lab_of_1438/n/'+id+'" target="_blank" rel="noopener noreferrer"><img src="note-thumbs/'+slug+'_thumb.png" alt="" loading="lazy"><span>'+(k?'':'★ ')+title+'</span></a>').join('')+'</section>'
+
 function resultScreen(j){
  let result
  try{result=calculate(j,memory[j])}catch(e){finished[j]=false;return review(j,e.message)}
@@ -178,7 +191,7 @@ function resultScreen(j){
  const action=trial+'<button id="adjust">'+field.label+'を見直す</button>'
  const breakdown='<dl>'+lines.map((v,i)=>'<dt>'+rows[i*2]+'</dt><dd>'+rows[i*2+1]+'</dd>').join('')+'</dl>'
  const ledger=result.monthly?'<details><summary>月別の収支・残高を見る（万円）</summary><div class="ledger"><table><thead><tr><th>年月</th><th>給付入金</th><th>配偶者手取り</th><th>生活費</th><th>出産負担</th><th>月間収支</th><th>月末残高</th></tr></thead><tbody>'+result.monthly.map(row=>'<tr>'+row.map((v,i)=>'<td>'+(i?Number(v.toFixed(2)).toLocaleString('ja-JP'):v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>':''
- report.innerHTML=conclusion+advice+action+(result.notice?'<small><strong>ご注意</strong><br>'+result.notice+'</small>':'')+ledger+breakdown+chart(result)+extraTables(result,j)+'<small>'+note+'</small><div class="promptActions"><button class="action" id="make" aria-label="AI相談用プロンプトを作成" aria-pressed="false">AI相談用<span>改善策を聞く</span></button><button class="action" id="verify" aria-label="AI検証用プロンプトを作成" aria-pressed="false">AI検証用<span>計算を確かめる</span></button></div><div id="draft"></div>'
+ report.innerHTML=conclusion+advice+noteSection(j,result)+action+(result.notice?'<small><strong>ご注意</strong><br>'+result.notice+'</small>':'')+ledger+breakdown+chart(result)+extraTables(result,j)+'<small>'+note+'</small><div class="promptActions"><button class="action" id="make" aria-label="AI相談用プロンプトを作成" aria-pressed="false">AI相談用<span>改善策を聞く</span></button><button class="action" id="verify" aria-label="AI検証用プロンプトを作成" aria-pressed="false">AI検証用<span>計算を確かめる</span></button></div><div id="draft"></div>'
  if(canTry)$('#trial').onclick=()=>{
   const previous=memory[j][target],original=origins[j][target]
   memory[j][target]=suggested;origins[j][target]='提案額'
