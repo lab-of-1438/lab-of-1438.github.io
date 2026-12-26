@@ -1,0 +1,27 @@
+name: fix-update
+on:
+  push:
+    paths:
+      - "fix-update.zip"
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply zip
+        run: |
+          set -e
+          unzip -o fix-update.zip "site/fp.js" "site/family.js" "site/plans.js" "site/calc.js"
+          cp site/fp.js fp.js
+          cp site/family.js family.js
+          cp site/plans.js plans.js
+          cp site/calc.js calc.js
+          grep -q "shortfall" fp.js
+          rm -rf site fix-update.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- fp.js family.js plans.js calc.js fix-update.zip
+          git commit -m "Update fp.js, family.js, plans.js, calc.js from fix-update.zip"
+          git push
