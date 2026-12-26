@@ -168,7 +168,7 @@ const noteArticles=[
  [['housing_b','賃貸と購入、シミュレーションで差が小さいときの決め方','n01a4fb73ea6d'],['housing_a','住宅ローンの返済負担率が高めだった人へ。借りる前に見る数字','nec04eeade615'],['housing_c','変動金利が上がったら返済額はどうなる？5年ルールと125％ルール','n9099abb6cfd9']]
 ]
 const notePick=(j,result)=>{const v=result.verdict||'';const bad=/不足|超えます|あと|赤字/.test(v);const map={0:bad?0:1,1:bad?0:1,2:bad?0:1,3:bad?0:1,4:bad?0:1,5:bad?0:1,6:0};const i=map[j]??0;return [noteArticles[j][i],...noteArticles[j].filter((_,k)=>k!==i)]}
-const noteSection=(j,result)=>'<section class="noteRec"><h4>この結果の人におすすめの記事🕊️</h4>'+notePick(j,result).map(([slug,title,id],k)=>'<a class="noteCard'+(k?' sub':'')+'" href="https://note.com/lab_of_1438/n/'+id+'" target="_blank" rel="noopener noreferrer"><img src="note-thumbs/'+slug+'_thumb.png" alt="" loading="lazy"><span>'+(k?'':'★ ')+title+'</span></a>').join('')+'</section>'
+const noteSection=(j,result)=>'<section class="noteRec"><h4>この結果の人におすすめの記事🕊️</h4>'+notePick(j,result).map(([slug,title,id],k)=>'<a class="noteCard'+(k?' sub':'')+'" href="https://note.com/lab_of_1438/n/'+id+'" target="_blank" rel="noopener noreferrer"><img src="note-thumbs/'+slug+'_thumb.png" alt="" loading="lazy"><span>'+title+'</span></a>').join('')+'</section>'
 
 function resultScreen(j){
  let result
