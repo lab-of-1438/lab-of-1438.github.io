@@ -1,7 +1,7 @@
 const ym=(d)=>d.toISOString().slice(0,7)
 const calendar=(s,offset=0,day=15)=>new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1+offset,day))
 const currentMonth=ym(new Date(Date.now()+9*3600000))
-const months=Array.from({length:25},(_,i)=>ym(calendar(currentMonth,i)))
+const months=Array.from({length:61},(_,i)=>ym(calendar(currentMonth,i)))
 const nowDate=new Date(Date.now()+9*3600000).toISOString().slice(0,10)
 const due=pick('出産予定月',...months)
 due.value=4
