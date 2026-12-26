@@ -68,7 +68,16 @@ const questions=[
 questions[1][18]='毎月、住まいにいくらまで使えますか？'
 questions[3][16]='出産手当金の支給開始前に、健康保険に12か月以上続けて加入していますか？'
 questions[3][17]='配偶者も出産直後に14日以上、育休を取りますか？'
-const hints={'1:18':'返済と維持費を合わせた月の上限です。0なら判定を保留します。維持費は詳細で入力できます。','3:16':'加入12か月未満は加入中の平均標準報酬月額と保険者の平均の低い方で計算します。','3:17':'原則、出生直後の8週間に配偶者の対象育休が通算14日以上必要です。ひとり親など例外を確認済みの場合は要件不要を選んでください。','3:18':'加入する健康保険組合に確認してください。未確認時の32万円は協会けんぽの額を仮置きします。','1:2':'かんたんでは全期間固定・元利均等です。','6:3':'固定金利・元利均等で比較します。','3:1':'税引前、賞与を除く毎月の給与。休業前の平均を入れてください。','3:2':'配偶者がいない場合は0。税引前・賞与別で、手取りは8割と仮定します。','3:4':'産後56日間は含めません。給付は原則1歳の誕生日の前々日までです。','3:5':'勤務先の健康保険は本人加入の場合。加入が不明なときは結果を確認する前に前提をチェックしてください。','3:7':'市区町村独自の給付は自動反映されません。確認できた総額だけ入力してください。','1:14':'適用要件を満たす場合のみ。0なら控除を計算しません。','2:0':'学年の初めの年齢で試算します。詳細で3人まで設定できます。','5:2':'他の試算で入力した額面の年収とは別です。税金や社会保険料を引いた世帯の合計です。','0:10':'例：2年目の初めからなら13を入力。期間が0なら休止しません。'}
+questions[3][10]='現在の預貯金はいくらですか？'
+questions[3][9]='毎月の生活費はいくらですか？'
+questions[3][8]='出産費用は全部でいくらかかりそうですか？'
+questions[5][6]='住居費は毎月いくらですか？'
+questions[5][7]='住居費はあと何年続きますか？'
+questions[5][12]='お子さんは何人ですか？'
+questions[5][8]='1人目のお子さんは今、何歳ですか？'
+questions[5][13]='2人目のお子さんは今、何歳ですか？'
+questions[5][14]='3人目のお子さんは今、何歳ですか？'
+const hints={'3:10':'休業中の不足判定に使う手元資金です。目安値のまま判定しないよう、必ず入力してください。','3:9':'住居費も含めた世帯全体の月額です。','3:8':'出産育児一時金50万円を引く前の総額です。分からない場合は目安値で試算できます。','5:12':'いない場合は0。教育費は人数分を計上します（4人目以降は詳細でも未反映）。','5:6':'家賃・住宅ローン返済など。完済済み・住居費なしは0。','5:7':'住居費が0の場合は0で構いません。','1:18':'返済と維持費を合わせた月の上限です。0なら判定を保留します。維持費は詳細で入力できます。','3:16':'加入12か月未満は加入中の平均標準報酬月額と保険者の平均の低い方で計算します。','3:17':'原則、出生直後の8週間に配偶者の対象育休が通算14日以上必要です。ひとり親など例外を確認済みの場合は要件不要を選んでください。','3:18':'加入する健康保険組合に確認してください。未確認時の32万円は協会けんぽの額を仮置きします。','1:2':'かんたんでは全期間固定・元利均等です。','6:3':'固定金利・元利均等で比較します。','3:1':'税引前、賞与を除く毎月の給与。休業前の平均を入れてください。','3:2':'配偶者がいない場合は0。税引前・賞与別で、手取りは8割と仮定します。','3:4':'産後56日間は含めません。給付は原則1歳の誕生日の前々日までです。','3:5':'勤務先の健康保険は本人加入の場合。加入が不明なときは結果を確認する前に前提をチェックしてください。','3:7':'市区町村独自の給付は自動反映されません。確認できた総額だけ入力してください。','1:14':'適用要件を満たす場合のみ。0なら控除を計算しません。','2:0':'学年の初めの年齢で試算します。詳細で3人まで設定できます。','5:2':'他の試算で入力した額面の年収とは別です。税金や社会保険料を引いた世帯の合計です。','0:10':'例：2年目の初めからなら13を入力。期間が0なら休止しません。'}
 const fieldText=(f,v)=>f.options?f.options[v]:v+f.unit
 const fieldOrder=(j,full=detailed[j])=>[...quick[j],...(full?specs[j].map((_,i)=>i).filter(i=>!quick[j].includes(i)):[])].filter(i=>relevant(j,i,memory[j]))
 const fmtDate=d=>d.replace('-','年').replace('-','月')+'日'
@@ -167,7 +176,7 @@ const noteArticles=[
  [['lifeplan_a','家計の谷はどこに来る？住宅・教育・老後が重なる時期の乗り切り方','n7ba005ea4771'],['lifeplan_b','お金の見通しが立ったあとにやること。家族と確認する3つ','n784f079da224']],
  [['housing_b','賃貸と購入、シミュレーションで差が小さいときの決め方','n01a4fb73ea6d'],['housing_a','住宅ローンの返済負担率が高めだった人へ。借りる前に見る数字','nec04eeade615'],['housing_c','変動金利が上がったら返済額はどうなる？5年ルールと125％ルール','n9099abb6cfd9']]
 ]
-const notePick=(j,result)=>{const v=result.verdict||'';const bad=/不足|超えます|あと|赤字/.test(v);const map={0:bad?0:1,1:bad?0:1,2:bad?0:1,3:bad?0:1,4:bad?0:1,5:bad?0:1,6:0};const i=map[j]??0;return [noteArticles[j][i],...noteArticles[j].filter((_,k)=>k!==i)]}
+const notePick=(j,result)=>{const bad=result.shortfall===true;const map={0:bad?0:1,1:bad?0:1,2:bad?0:1,3:bad?0:1,4:bad?0:1,5:bad?0:1,6:0};const i=map[j]??0;return [noteArticles[j][i],...noteArticles[j].filter((_,k)=>k!==i)]}
 const noteSection=(j,result)=>'<section class="noteRec"><h4>この結果の人におすすめの記事🕊️</h4>'+notePick(j,result).map(([slug,title,id],k)=>'<a class="noteCard'+(k?' sub':'')+'" href="https://note.com/lab_of_1438/n/'+id+'" target="_blank" rel="noopener noreferrer"><img src="note-thumbs/'+slug+'_thumb.png" alt="" loading="lazy"><span>'+title+'</span></a>').join('')+'</section>'
 
 function resultScreen(j){
@@ -191,7 +200,7 @@ function resultScreen(j){
  const action=trial+'<button id="adjust">'+field.label+'を見直す</button>'
  const breakdown='<dl>'+lines.map((v,i)=>'<dt>'+rows[i*2]+'</dt><dd>'+rows[i*2+1]+'</dd>').join('')+'</dl>'
  const ledger=result.monthly?'<details><summary>月別の収支・残高を見る（万円）</summary><div class="ledger"><table><thead><tr><th>年月</th><th>給付入金</th><th>配偶者手取り</th><th>生活費</th><th>出産負担</th><th>月間収支</th><th>月末残高</th></tr></thead><tbody>'+result.monthly.map(row=>'<tr>'+row.map((v,i)=>'<td>'+(i?Number(v.toFixed(2)).toLocaleString('ja-JP'):v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>':''
- report.innerHTML=conclusion+advice+noteSection(j,result)+action+(result.notice?'<small><strong>ご注意</strong><br>'+result.notice+'</small>':'')+ledger+breakdown+chart(result)+extraTables(result,j)+'<small>'+note+'</small><div class="promptActions"><button class="action" id="make" aria-label="AI相談用プロンプトを作成" aria-pressed="false">AI相談用<span>改善策を聞く</span></button><button class="action" id="verify" aria-label="AI検証用プロンプトを作成" aria-pressed="false">AI検証用<span>計算を確かめる</span></button></div><div id="draft"></div>'
+ report.innerHTML=conclusion+advice+action+(result.notice?'<small><strong>ご注意</strong><br>'+result.notice+'</small>':'')+ledger+breakdown+chart(result)+extraTables(result,j)+noteSection(j,result)+'<small>'+note+'</small><div class="promptActions"><button class="action" id="make" aria-label="AI相談用プロンプトを作成" aria-pressed="false">AI相談用<span>改善策を聞く</span></button><button class="action" id="verify" aria-label="AI検証用プロンプトを作成" aria-pressed="false">AI検証用<span>計算を確かめる</span></button></div><div id="draft"></div>'
  if(canTry)$('#trial').onclick=()=>{
   const previous=memory[j][target],original=origins[j][target]
   memory[j][target]=suggested;origins[j][target]='提案額'

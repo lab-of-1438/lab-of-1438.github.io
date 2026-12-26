@@ -33,7 +33,7 @@ function benefits([region,wage,partner,monthId,length,profile,third,local,delive
  const cutoff=eligible&&+returnDate>limit
  const policyNote=cutoff?'育休'+length+'か月のうち、育休給付は'+new Date(limit-86400000).toISOString().slice(0,10)+'まで。以降も復職前月までの生活費を計上しています。':''
  const schedule=[],add=(date,name,amount)=>{if(amount)schedule.push([date,name,amount])}
- const cash=Array(31).fill(0),idx=d=>(d.getUTCFullYear()-dob.getUTCFullYear())*12+d.getUTCMonth()-dob.getUTCMonth()
+ const cash=Array(64).fill(0),idx=d=>(d.getUTCFullYear()-dob.getUTCFullYear())*12+d.getUTCMonth()-dob.getUTCMonth()
  function credit(t,label,n){if(n){cash[t]+=n;add(ym(calendar(dueMonth,t)),label,n)}}
  add(dueMonth,'出産育児一時金（病院へ）',Math.min(grant,delivery*10000))
  credit(3,'一時金の差額（要請求）',Math.max(0,grant-delivery*10000))
@@ -56,10 +56,11 @@ function benefits([region,wage,partner,monthId,length,profile,third,local,delive
   if(t%2||last){credit(idx(new Date(Math.min(+period(t+1),limit)))+1,'育児休業給付金',batch);batch=0}
  }
  let tokyo=0
- for(let t=1;t<=12;t++){
+ const awayMonths=idx(returnDate)
+ for(let t=1;t<=Math.max(12,awayMonths);t++){
   const m=ym(calendar(dueMonth,t))
   credit(t+(Number(m.slice(5))%2?1:2),'児童手当',child)
-  if(region&&rules.regions[region-1][0]==='東京都'&&m>=rules.tokyo.from&&m<=rules.tokyo.until)tokyo+=rules.tokyo.perMonth
+  if(t<=12&&region&&rules.regions[region-1][0]==='東京都'&&m>=rules.tokyo.from&&m<=rules.tokyo.until)tokyo+=rules.tokyo.perMonth
  }
  const entries=[]
  for(const [date,name,value] of schedule.sort((a,b)=>a[0].localeCompare(b[0]))){
@@ -90,10 +91,10 @@ function benefits([region,wage,partner,monthId,length,profile,third,local,delive
  const notice=[policyNote,eligible&&!qualify?'出生後休業支援給付金は未計上です。配偶者の取得状況・例外要件を確認してください。':'',insured&&coverage===2?'加入期間が未確認のため12か月以上と仮定。加入先に算定額をご確認ください。':''].filter(Boolean).join(' ')
  const place=region?rules.regions[region-1]:['全国','地域未指定','地域未指定',113647]
  const detail=place[0]+'の妊婦健診公費負担は平均'+place[3].toLocaleString('ja-JP')+'円。現金給付に含みません。'+(region?(place[1]==='ー'?'医療費助成は交付金方式。':'こども医療費の都道府県補助の対象上限は通院'+place[1]+'、入院'+place[2]+'（年齢の例外・所得制限等は原典参照）。'):'')+'2025年4月時点の参考値。市区町村独自制度・その他の地域給付は自動反映せず、入力額だけを別枠に加算。'+(tokyo?'018は出生翌月から2027年3月までの対象月のみ試算。':place[0]==='東京都'?'018は確認年度外のため未反映。':'')
- const note=notice+' 加入の前提は「'+specs[3][5].options[profile]+'」。予定月15日に単胎出産、無給で全休、申請期限・加入要件を満たす仮定。出産手当金は産前42日＋産後56日、標準報酬は指定額または一定月収から推定。加入12か月未満は加入中の平均と、協会けんぽなら32万円、健康保険組合なら組合の平均額の低い方。育休は産後57日目開始、原則1歳の誕生日の前々日まで。延長要件は要確認。出生後休業支援給付は産後休業直後から本人が対象育休を14日以上取得し配偶者要件を満たす場合、本人分のみ最大28日×賃金日額×13%。ひとり親、配偶者が無業者・自営業・フリーランスの場合、DVによる別居等では配偶者の取得が不要なことがあります。要件・必要書類はハローワークへ。配偶者の休業による減収・給付は別途確認。児童手当は翌月から12か月分。妊婦支援は認定・届出後の各5万円で受給済みなら除外。最低残高は出産月から復職前月まで（復職月の日割りなし）本人収入ゼロ、配偶者手取りを額面の80%と仮置きし、妊婦支援・地域給付を除く出産精算直後と各月末で判定。賃金の限度額は支給単位期間の開始月で選択。'+(projected?'2027年8月以後の賃金限度は直近値で仮置き。':'')+'将来月も確認済み制度を据え置いた試算で、改正後の金額は未確定。'
+ const note=notice+' 加入の前提は「'+specs[3][5].options[profile]+'」。予定月15日に単胎出産、無給で全休、申請期限・加入要件を満たす仮定。出産手当金は産前42日＋産後56日、標準報酬は指定額または一定月収から推定。加入12か月未満は加入中の平均と、協会けんぽなら32万円、健康保険組合なら組合の平均額の低い方。育休は産後57日目開始、原則1歳の誕生日の前々日まで。延長要件は要確認。出生後休業支援給付は産後休業直後から本人が対象育休を14日以上取得し配偶者要件を満たす場合、本人分のみ最大28日×賃金日額×13%。ひとり親、配偶者が無業者・自営業・フリーランスの場合、DVによる別居等では配偶者の取得が不要なことがあります。要件・必要書類はハローワークへ。配偶者の休業による減収・給付は別途確認。児童手当の合計表示は翌月から12か月分で、月別収支には復職前月までの入金を反映します（3歳未満のため月額は期間中一定）。妊婦支援は認定・届出後の各5万円で受給済みなら除外。最低残高は出産月から復職前月まで（復職月の日割りなし）本人収入ゼロ、配偶者手取りを額面の80%と仮置きし、妊婦支援・地域給付を除く出産精算直後と各月末で判定。賃金の限度額は支給単位期間の開始月で選択。'+(projected?'2027年8月以後の賃金限度は直近値で仮置き。':'')+'将来月も確認済み制度を据え置いた試算で、改正後の金額は未確定。'
  const timing='出産一時金は直接支払を想定。差額・手当金は産後一括申請で出産3か月後と仮定（協会けんぽの手当金は支払可能なら受付から10営業日以内）。育休給付は原則2か月ずつ申請し対象期間終了の翌月と仮定（決定後約1週間）。児童手当は偶数月に前月分まで。実際の振込月は申請・審査で変わります。出生後休業支援給付は初回の育休給付と同月と仮定。妊婦支援・地域給付は入金時期未確定。'
  return {series,alt,axis:'か月目',start:0,legend:'月末残高',compare:'月間収支',monthly,rows,entries,detail,timing,note,
- verdict:firstShort===null?'休業中の資金は足ります':'休業中に最大'+exact(-low)+'不足',
+ shortfall:firstShort!==null,verdict:firstShort===null?'休業中の資金は足ります':'休業中に最大'+exact(-low)+'不足',
  actionIndex:firstShort===null?9:10,notice,suggestion:firstShort===null?null:deposit-low,
  insight:firstShort===null?'最も少ない'+ym(calendar(dueMonth,trough))+'の残高は'+yen(Math.max(0,low))+'です。給付が遅れた場合に備え、生活費1か月分（'+yen(expenses)+'）と比べましょう。':ym(calendar(dueMonth,firstShort))+'から不足します。出産前の預貯金をあと'+exact(-low)+'増やし、合計'+exact(deposit-low)+'を確保しましょう。',
  check:'手当日額は標準報酬月額÷30を10円単位で四捨五入後、2/3を円に四捨五入。支援給付は要件該当時に日額×最大28日×13%。育休日額は月収（2026年8月〜2027年7月は96,090〜496,200円、月47万円なら上限未満）÷30の整数部分、180日まで67%、以後50%。原則30日、最終期間は実日数。児童手当は月'+child+'円。グラフの1か月目は出産月。'+timing}
@@ -130,7 +131,7 @@ function housing([rent,price,down,apr,stay,term,tax,maintenance,growth,saleFee,e
  const delta=lease-end(alt),win=Math.abs(delta)<1e-8?'同額':(delta>0?'購入':'賃貸')+'が'+yen(Math.abs(delta))+'有利'
  return {series,alt,data,headers:['年後','賃貸','購入純額','残債','売却手取'],legend:'賃貸',compare:'購入・売却後',axis:'年後',start:0,
  rows:[stay+'年間の比較',win,'賃貸の総支出',yen(lease),'購入の総支出',yen(buy),'売却想定額',yen(sale),'売却費用',yen(sale*saleFee/100),'売却時の残債',yen(balance),'売却後の手取り',yen(equity),'購入の実質負担',yen(end(alt)),'最終資産差（購入−賃貸）',yen(delta),'初めて購入が有利',first?first+'年目'+(first>stay?'（退去予定後）':''):'80年以内なし','再び賃貸が有利',reverse?reverse+'年目':'居住期間内なし','毎月の返済',yen(payment)],
- verdict:stay+'年住むなら'+win,actionIndex:equity<0?2:saleFee>=100?9:8,
+ shortfall:false,verdict:stay+'年住むなら'+win,actionIndex:equity<0?2:saleFee>=100?9:8,
  notice:[reverse?reversal:'',Math.abs(growth)>=5?'売却価格の年変化が大きく、長期では結果が大幅に振れます。':''].filter(Boolean).join(' '),
  insight:equity<0?'売却時に残債を返すには別途'+exact(-equity)+'必要です。頭金と手元資金を確認しましょう。':saleFee>=100?'売却費用率が100%です。実際の費用率に変更して比べましょう。':'売却想定は'+yen(sale)+'。'+(sale-delta/(1-saleFee/100)>0?'売値が約'+yen(sale-delta/(1-saleFee/100))+'で双方の負担が同じになります。':'売値が0円でも購入負担は賃貸以下です。')+'近隣の売却相場と比べましょう。',
  note:'住む期間を比較期間とし、同額の初期資産・収入から差額を無利息で保有。購入は頭金・諸費用・元利均等固定返済・固定資産税・管理修繕・保険を合計し、売却手取りを引く。賃貸は初期費用・家賃・更新費。損益分岐点は最長80年まで毎年末に売却する仮定で最初の逆転を表示。'+reversal+'収益・税控除・譲渡税・引越費用は未反映。金利、税額、費用率、値動きは編集可能な仮定。',
@@ -140,7 +141,7 @@ sources[6]=[sources[1][0]]
 specs[2].push(money('本人の額面年収（賞与別・任意）'))
 specs[1][7].label='本人の額面年収（賞与別・任意）'
 specs[1][7].value=specs[2][26].value=360
-const quick=[[0,1,2,4],[0,1,2,3,7,18],[0,1,2,26],[0,1,2,3,4,5,16,17,18],[0,1,2,4,7],[0,1,2,3,4],[0,1,2,3,4]]
+const quick=[[0,1,2,4],[0,1,2,3,7,18],[0,1,2,26],[0,1,2,3,4,5,10,9,8,16,17,18],[0,1,2,4,7],[0,1,2,3,6,7,12,8,13,14,4],[0,1,2,3,4]]
 const connections=[['1:0','6:1'],['1:1','6:2'],['1:2','6:3'],['1:3','6:5'],['1:7','2:26','3:1'],['0:1','5:1'],['0:2','4:2'],['4:0','5:0'],['4:7','5:4'],['2:0','5:8'],['0:6','4:10']]
 function shared(key,value){
  const targets=connections.find(row=>row.includes(key))||[]
@@ -157,6 +158,7 @@ function calculate(j,x){
  }
  if(j===5){
   const low=Math.min(...z.series),at=x[0]+z.series.indexOf(low),first=z.series.findIndex(v=>v< -1e-8)
+  z.shortfall=first>=0
   z.verdict=first<0?'90歳まで資金は足ります':'最大'+exact(-low)+'不足します'
   z.actionIndex=3
   const cut=first<0?0:minimum(m=>Math.min(...simulate(5,x.map((v,i)=>i===3?v-m*12:v)).series)>=-1e-8)

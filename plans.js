@@ -52,7 +52,7 @@ function savings([goal,cash,pay,bonus,term,apr,infl,real,fee,tax,p1,d1,p2,d2,kee
  const scenarios=[['今回',run],['休止なし',normal],['年利'+other+'%',variant],['年利＋1pt',path(pay,apr+1)],['年利−1pt',path(pay,apr-1)],['積立＋1万円',adjusted(active+1)],['年利0%',path(pay,0)]].map(([label,p])=>[label,p.net,p.net-run.net,p.net-wanted])
  return {scenarios,series:run.series,alt:pause?normal.series:variant.series,legend:'売却後',compare:pause?'休止なし':'年利'+other+'%',axis:'年後',start:0,
  rows:['最終資産（売却後）',yen(run.net),'満期の目標',yen(wanted),'目標との差',yen(diff),'初めての到達',run.hit===null?'期間内未達':duration(run.hit),later?'必要月額（変更後）':change?'必要月額（変更前）':'必要な月額',required===null?'積立できる月なし':exact(required),'元本合計',yen(run.principal),'運用損益（税引後）',yen(run.net-run.principal),'想定税額',yen(run.gross-run.net),'現在の購買力',yen(run.net/inflation(n)),'休止なし',yen(normal.net),'比較年利での残高',yen(variant.net),'年利＋1ポイント',yen(scenarios[3][1]),'年利−1ポイント',yen(scenarios[4][1])],
- verdict:diff< -1e-8?'目標まであと'+exact(-diff):diff<1e-8?'目標額に届きます':'目標を'+exact(diff)+'上回ります',
+ shortfall:diff< -1e-8,verdict:diff< -1e-8?'目標まであと'+exact(-diff):diff<1e-8?'目標額に届きます':'目標を'+exact(diff)+'上回ります',
  suggestion:diff< -1e-8?required:null,actionIndex:required===null?(d1?11:13):later?16:2,
  insight:required===null?'積立できる月がありません。休止期間を短くして再計算しましょう。':diff< -1e-8?stage+'月額を'+exact(active)+'から'+exact(required)+'に増やすと届きます（月＋'+exact(required-active)+'）。':active===0?'積立なしでも目標に届く試算です。年利0%の比較も確認しましょう。':'今の計画では、'+stage+'月額を'+exact(required)+'以上に保つと目標に届きます。',
  headers:['年後','元本','税引後損益','実質残高','目標'],data:run.table,
@@ -112,7 +112,7 @@ function mortgage([price,down,apr,term,kind,comparison,fees,income,maintenance,r
  rows.push('固定'+comparison+'%の総返済',yen(v.total),'比較固定との差（比較−今回）',yen(v.total-u.total),kind?'元利均等の総返済':'元金均等の総返済',yen(other.total))
  if(cap)rows.push('控除利用の概算',yen(u.credit),'控除後の購入総額',yen(u.total+down+fees-u.credit))
  return {rows,series:u.series,alt:v.series,legend:'残高',compare:'固定'+comparison+'%',start:0,axis:'年後',data:u.data,headers:['年後','返済計','うち利息','繰上分','残高'],credits:u.credits,
- verdict:!budget?'予算未設定・月最大'+exact(peak):room< -1e-8?'月予算を'+exact(-room)+'超えます':room<1e-8?'月予算と同額です':'月予算内・残り'+exact(room),
+ shortfall:!!budget&&room< -1e-8,verdict:!budget?'予算未設定・月最大'+exact(peak):room< -1e-8?'月予算を'+exact(-room)+'超えます':room<1e-8?'月予算と同額です':'月予算内・残り'+exact(room),
  actionIndex:!budget?18:room< -1e-8&&maintenance<budget?0:8,
  insight:!budget?'返済と維持費に月最大'+exact(peak)+'必要です。手取りから生活費と貯蓄を引いた予算を入力しましょう。':room< -1e-8?maintenance>=budget?'維持費だけで月予算以上です。管理費・修繕費を含めて物件を見直しましょう。':'毎月の返済を'+Math.floor((budget-maintenance)*10000).toLocaleString('ja-JP')+'円以内に抑えられるよう、購入価格を下げて試算しましょう。':'月最大'+exact(peak)+'の試算です。固定資産税や修繕費も月割りで維持費に含めて確認しましょう。',
  note:'予算比較は通常返済の最大月額＋維持費。諸費用・繰上返済は別枠。年利÷12、初月＝1。変更月の返済から新金利。5年・125%ルールなし。繰上は通常返済後、残高まで。期間短縮は通常返済額（元金均等は元金分）を維持し、後の金利変更では短縮後の残期間で再計算。比較固定も同じ繰上条件。手数料は諸費用入力分のみ。'+(cap?' 令和8年入居の参考試算。初年返済回数の時点から12か月ごとに年末残高・購入額・入力上限の最小額×0.7%を100円未満切捨て後、利用可能税額で制限。上限・年数は国税庁の該当区分を確認して入力。':' 控除は初期設定で対象外。'),
@@ -150,7 +150,7 @@ function education(x){
  const rows=['残りの教育費',yen(cost),'卒業時の過不足',yen(end(alt)-cost),'支払時の最大不足',yen(gap),'初回不足年度',short===null?'なし':(short+1)+'年度目','ピーク年度',peak?peakAt+1+'年度目':'なし','最大の年額',yen(peak),'今すぐ必要な追加額',yen(immediate),'追加後の必要月額',exact(required)]
  totals.forEach((v,k)=>rows.push(k+1+'人目の合計',yen(v)))
  return {rows,series,alt,legend:'累計費用',compare:'累計準備額',axis:'年後',start:0,data,headers:['年度',...kids.map((_,k)=>k+1+'人目'),'計','支払時残高'],
- verdict:short===null?'支払時に不足しません':'支払時に最大'+exact(gap)+'不足',
+ shortfall:short!==null,verdict:short===null?'支払時に不足しません':'支払時に最大'+exact(gap)+'不足',
  actionIndex:immediate>0?1:2,suggestion:immediate>0?cash+immediate:required>pay?required:null,
  insight:short===null?(peak?'一番かかるのは'+(peakAt+1)+'年度目の'+yen(peak)+'です。支払時期に合わせて現金を確保しましょう。':'進学先や対象年齢を確認しましょう。'): (short+1)+'年度目に初めて不足します。'+(immediate>0?'今すぐ'+exact(immediate)+'を追加で用意し、':'')+(required>pay?'積立を月'+exact(required)+'に増やしましょう（月＋'+exact(required-pay)+'）。':'今後の積立は月'+exact(required)+'で足ります。'),
  note:'年度初の年齢で小6〜11歳・中12〜14歳・高15〜17歳・大18〜21歳。小中高は令和5年度の学習費総額（学校外活動含む）。大学は国立標準額／私立平均（令和7年度授業料＋施設設備費）と18歳の入学金。仕送りは別加算。任意額は該当段階を選んだ子に共通。各年の費用全体を今年基準で増額。運用なし。グラフは年度末、表の支払時残高は追加補填前。',
@@ -190,7 +190,7 @@ function retirement([a,cash,pay,apr,expense,income,withdraw,retire,pensionAge,pe
  return {series:u.values,alt:v.values,legend:'通常',compare:'退職時−'+loss+'%',axis:'歳',start:a,
  rows:['退職直前の資産',yen(u.atRetire),'退職時の目標',yen(goalAt(switchAt)),'目標との過不足',yen(u.atRetire-goalAt(switchAt)),'積立継続で目標到達',hit===null?'期間内未達':when(hit),'年金前の不足／月',yen(Math.max(0,expense-income)),'年金後の不足／月',yen(Math.max(0,expense-income-pension)),'初めて資金が不足',when(u.short),'下落時の初回不足',when(v.short),age(limit)+'の残高',yen(end(u.values)),'下落時の最終残高',yen(end(v.values)),'不足を避ける月額',required===null?'積立で解消不可':exact(required)],
  headers:['年齢','通常','下落時','年金／月'],data:u.data.map(([y,b,p],i)=>[y,b,v.values[i],p]),
- verdict:u.short!==null?when(u.short)+'に資金不足':v.short!==null?'通常は足りますが、下落時に不足':age(limit)+'まで両ケースで足ります',
+ shortfall:u.short!==null,verdict:u.short!==null?when(u.short)+'に資金不足':v.short!==null?'通常は足りますが、下落時に不足':age(limit)+'まで両ケースで足ります',
  suggestion:u.short!==null?required:safe,actionIndex:(u.short!==null?required:safe)===null?4:2,
  insight:u.short!==null?required===null?'今からの積立だけでは補えません。月の生活費'+yen(expense)+'と一時支出を見直しましょう。':'通常ケースで'+age(limit)+'まで不足を避けるには月'+exact(required)+'の積立が必要です（月＋'+exact(required-pay)+'）。':v.short!==null?'退職時に'+loss+'%下落すると'+when(v.short)+'に不足します。'+(safe===null?'退職時期や支出を見直しましょう。':'下落に備えるなら積立を月'+exact(safe)+'に増やしましょう。'):'退職時に'+loss+'%下落しても'+age(limit)+'時点で'+yen(end(v.values))+'残る試算です。想定支出を増やして余裕を確認しましょう。',
  note:'すべて現在の購買力で表示。積立・収入・支出は物価連動、年利は名目の手取り利回り。退職直前まで月末積立。退職時に下落を適用後、一時支出。以降は運用後に月末収支を反映。年金は退職と開始年齢の遅い方から。残高は0が下限で、以降の不足分は外部補填と仮定。目標はその年齢の年間不足÷取崩率＋一時支出で、安全性を保証しません。',
@@ -213,6 +213,9 @@ function relevant(j,i,x){
    return [0,1,2].some(k=>x[3]>k&&x[7+k*5+stage]===(stage===3?3:2))
   }
  }
+ if(j===5&&i===8)return x[12]>=1
+ if(j===5&&i===13)return x[12]>=2
+ if(j===5&&i===14)return x[12]>=3
  if(j===0&&i===16)return x[15]!==0
  if(j===1&&i===10)return x[9]!==0
  if(j===1&&i>=15&&i<=17)return x[14]>0
