@@ -1,0 +1,32 @@
+name: Apply note update
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'note-update.zip'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and apply
+        run: |
+          set -e
+          unzip -o note-update.zip
+          ls -R site
+          cp -f site/fp.js ./fp.js
+          cp -f site/fp.css ./fp.css
+          rm -rf note-thumbs
+          cp -r site/note-thumbs ./note-thumbs
+          ls note-thumbs | wc -l
+          rm -rf site note-update.zip
+          rm -f .github/workflows/apply-note-update.yml
+          rmdir .github/workflows 2>/dev/null || true
+          rmdir .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Add note articles section (fp.js, fp.css, note-thumbs)"; git push; fi
