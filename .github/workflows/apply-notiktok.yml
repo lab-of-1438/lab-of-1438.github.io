@@ -1,0 +1,26 @@
+name: Apply notiktok
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace index.html and clean up
+        run: |
+          set -e
+          test -f notiktok.zip
+          rm -rf /tmp/extract
+          mkdir -p /tmp/extract
+          unzip -o notiktok.zip -d /tmp/extract
+          test -f /tmp/extract/site/index.html
+          cp /tmp/extract/site/index.html index.html
+          rm notiktok.zip
+          rm .github/workflows/apply-notiktok.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html notiktok.zip .github/workflows/apply-notiktok.yml
+          git commit -m "Replace index.html from notiktok.zip"
+          git push
