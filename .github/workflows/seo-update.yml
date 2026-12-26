@@ -1,0 +1,25 @@
+name: SEO update
+on:
+  push:
+    paths:
+      - '.github/workflows/seo-update.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply SEO update
+        run: |
+          unzip -o seo-update.zip
+          cp site/index.html ./index.html
+          cp site/sitemap.xml ./sitemap.xml
+          cp site/robots.txt ./robots.txt
+          rm -rf site seo-update.zip .github/workflows/seo-update.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "SEO更新: index.html差し替え、sitemap.xmlとrobots.txt追加"
+          git push
