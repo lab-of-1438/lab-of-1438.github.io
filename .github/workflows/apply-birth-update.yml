@@ -1,0 +1,25 @@
+name: Apply birth update
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace family.js and clean up
+        run: |
+          set -euo pipefail
+          unzip -l birth-update.zip
+          unzip -p birth-update.zip site/family.js > family.js.new
+          test -s family.js.new
+          mv family.js.new family.js
+          rm birth-update.zip
+          rm .github/workflows/apply-birth-update.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Update family.js from birth-update.zip"
+          git push origin HEAD:main
